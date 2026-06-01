@@ -1,0 +1,6 @@
+__pycache__/
+.DS_Store
+capture.json
+capture_*.jsonl
+
+logs/
