@@ -161,9 +161,17 @@ class LLMSniffAddon:
             (flow.response.timestamp_end - flow.request.timestamp_start) * 1000
         ) if flow.response.timestamp_end and flow.request.timestamp_start else None
 
-        usage = parsed_body.get("usage", {})
-        record["metadata"]["input_tokens"] = usage.get("input_tokens") or usage.get("prompt_tokens")
-        record["metadata"]["output_tokens"] = usage.get("output_tokens") or usage.get("completion_tokens")
+        usage = parsed_body.get("usage", {}) or {}
+        input_tokens = usage.get("input_tokens")
+        if input_tokens is None:
+            input_tokens = usage.get("prompt_tokens")
+        output_tokens = usage.get("output_tokens")
+        if output_tokens is None:
+            output_tokens = usage.get("completion_tokens")
+        record["metadata"]["input_tokens"] = input_tokens
+        record["metadata"]["output_tokens"] = output_tokens
+        record["metadata"]["cache_read_input_tokens"] = usage.get("cache_read_input_tokens")
+        record["metadata"]["cache_creation_input_tokens"] = usage.get("cache_creation_input_tokens")
         record["metadata"]["model"] = parsed_body.get("model") or record["metadata"].get("model")
 
         self._writer.write(record)

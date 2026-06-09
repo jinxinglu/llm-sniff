@@ -80,7 +80,14 @@ def parse_response(body: dict | None = None, stream_events: list[dict] | None = 
             delta = data.get("delta", {})
             assembled["stop_reason"] = delta.get("stop_reason")
             usage = data.get("usage", {})
-            assembled["usage"]["output_tokens"] = usage.get("output_tokens", 0)
+            for key in (
+                "input_tokens",
+                "output_tokens",
+                "cache_creation_input_tokens",
+                "cache_read_input_tokens",
+            ):
+                if key in usage:
+                    assembled["usage"][key] = usage[key]
 
     for idx, parts in sorted(text_parts.items()):
         assembled["content"].insert(idx, {"type": "text", "text": "".join(parts)})
